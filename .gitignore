@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+release/
+
+.env
+.env.*
+*.key
+*.pem
+.openai/

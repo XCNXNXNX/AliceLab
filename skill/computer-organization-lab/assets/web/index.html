@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141b2a"><title>ALICE · 计算机组成原理实验室</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="titlebar"><div class="brand"><span class="brandmark"><svg viewBox="0 0 30 30"><rect x="7" y="7" width="16" height="16" rx="3"/><path d="M11 1v6M19 1v6M11 23v6M19 23v6M1 11h6M1 19h6M23 11h6M23 19h6M11 15l3 3 5-6"/></svg></span><span>ALICE<span class="title-separator"> / </span><small>ARCHITECTURE LAB</small></span></div><div class="commandbar"><span class="search-icon">⌕</span> 计算机组成原理 · 交互式实验工作区 <kbd>Ctrl K</kbd></div><div class="title-right"><span class="tag version">A16 · v1.1</span><button id="themeBtn" title="切换主题" aria-label="切换主题">◐</button><button id="settingsBtn" class="icon-button" title="模型 API 设置" aria-label="模型 API 设置">⚙</button></div></header>
+<nav class="mobile-docks" aria-label="工作区面板"><button data-view="explorer">实验</button><button data-view="editor" class="selected">代码</button><button data-view="simulation">模型机</button><button data-view="assistant">AI 助教</button></nav>
+<div class="shell">
+<aside class="activity-bar" aria-label="面板"><button data-view="explorer" title="资源管理器" class="active"><svg viewBox="0 0 24 24"><path d="M8 3h9l4 4v14H8zM3 6v12h2M17 3v5h4"/></svg></button><button data-view="editor" title="编辑器"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg></button><button data-view="simulation" title="模型计算机"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 1v3m8-3v3M8 20v3m8-3v3M1 8h3m-3 8h3m16-8h3m-3 8h3M9 9h6v6H9z"/></svg></button><button data-view="assistant" title="AI 助教"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4-2.4 6.6-2.4-6.6L3 11l6.6-2.4zM19 16v6m-3-3h6"/></svg></button><div class="activity-bottom"><button id="helpBtn" title="使用说明">?</button></div></aside>
+<aside class="explorer pane" id="explorerPane">
+ <div class="panel-head"><span>资源管理器</span><button class="flat" id="newBtn" title="新建程序">＋</button></div>
+ <div class="folder-head"><span class="chev">▾</span> <span>ALICE-LAB</span></div>
+ <div class="tree-row selected"><span class="fileasm">A</span><span id="fileName">main.asm</span><span class="dot-marker" id="dirty">●</span></div>
+ <div class="tree-row" id="isaNav" role="button" tabindex="0"><span class="filedoc">≡</span> A16 指令集.md</div>
+ <div class="tree-row" id="importBtn" role="button" tabindex="0"><span class="filedoc">↥</span> 导入汇编文件</div>
+ <div class="folder-head second"><span class="chev">▾</span> <span>教学实验</span><span id="sceneCount" class="scene-count">12</span></div>
+ <div class="scene-search"><input id="sceneSearch" aria-label="搜索预设实验" placeholder="搜索实验 / 指令"></div>
+ <div id="examplesList"></div>
+ <div class="folder-head second"><span class="chev">▾</span> <span>学习路径</span></div>
+ <ol class="learning-path"><li><span>01</span> 数制与机器字</li><li><span>02</span> 运算器和标志</li><li><span>03</span> 指令周期</li><li><span>04</span> 主存与数据通路</li><li><span>05</span> 分支与程序控制</li></ol>
+ <div class="explorer-bottom"><div class="tiny-title">模型机参数</div><div><span>体系结构</span><b>Von Neumann</b></div><div><span>数据宽度</span><b>16 bit</b></div><div><span>主存</span><b>256 × 16 bit</b></div><div><span>通用寄存器</span><b>8</b></div></div>
+</aside>
+<main class="workspace">
+ <div class="worktop"><div class="crumb"><span>ALICE-LAB</span><span class="muted"> / </span><span id="currentExample">累加求和 1–5</span></div><div class="top-state"><span class="state-dot" id="stateDot"></span><span id="machineState">已就绪</span></div></div>
+ <section class="main-split">
+  <section class="editor-pane pane" id="editorPane">
+   <div class="tabs"><button class="tab active"><span class="fileasm">A</span> main.asm <span id="tabDirty" class="muted">•</span></button><button class="tab" id="listingTab"><span class="filedoc">⠿</span> 机器码</button><div class="tab-spacer"></div><button class="flat" id="downloadCode" title="下载代码">⇩</button></div>
+   <div class="editor-toolbar"><div><span class="label">ASM</span> <span class="subtle">A16 汇编</span></div><div class="toolbar-buttons"><button id="assembleBtn" class="primary small" title="汇编并装载">⌘ 汇编</button><button id="undoBtn" class="secondary small" title="撤销 AI 修改" disabled>撤销</button></div></div>
+   <div class="editor-info"><span class="info-icon">i</span><div class="goal-content"><div id="exampleGoal">观察循环、ALU、条件跳转和写回。</div><details id="sceneDetails" class="scene-details"><summary>实验观察点与验收 <span id="sceneStatus" class="scene-status">待运行</span></summary><div id="sceneObserve" class="scene-observe"></div><div class="scene-expect"><b>预期</b> <span id="sceneExpected"></span></div><div id="sceneActual" class="scene-actual"></div><button id="askScene" class="link-button">✦ 让爱丽丝讲解本实验</button></details></div></div>
+   <div class="code-area" id="codeArea"><div id="gutter" class="line-gutter" aria-label="行号和断点"></div><div class="editor-content"><pre id="codeHighlight" aria-hidden="true"></pre><textarea id="editor" aria-label="A16 汇编代码编辑器" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
+   <div id="listingPane" class="listing-pane hidden"><table><thead><tr><th>地址</th><th>机器字</th><th>汇编</th></tr></thead><tbody id="listingBody"></tbody></table></div>
+   <div id="diffPane" class="diff-pane hidden"><div class="diff-head"><div><b>AI 建议修改</b><span id="diffSummary"></span></div><div><button id="acceptDiff" class="primary small">✓ 接受</button> <button id="rejectDiff" class="secondary small">× 拒绝</button></div></div><div id="diffRows" class="diff-rows"></div></div>
+   <div class="editor-bottom"><span><span class="green">●</span> <span id="asmStatus">程序已装载</span></span><span id="cursorStatus">行 1，列 1</span></div>
+   <div class="problem-panel hidden" id="problemPanel"><div class="problem-head">汇编诊断</div><div id="problems"></div></div>
+  </section>
+  <section class="simulation-pane pane" id="simulationPane">
+   <div class="tabs"><button class="tab active"><span class="chip-icon">▣</span> 模型计算机</button><div class="tab-spacer"></div><span class="tag live-tag">● 实时同步</span></div>
+   <div class="sim-toolbar"><div class="sim-controls"><button id="runBtn" class="primary" title="运行 / 暂停 (F5)">▶ <span>运行</span></button><button id="stepBtn" class="secondary" title="完成一条指令 (F10)">⇥ 单步</button><button id="microBtn" class="secondary" title="一个微操作阶段 (F9)">▸ 微步</button><button id="backBtn" class="secondary icon-button" title="撤销一个微步">↶</button><button id="resetBtn" class="secondary icon-button" title="复位">⟳</button></div><label class="speed">速度 <input id="speed" type="range" min="1" max="10" value="4"><span id="speedValue">4×</span></label></div>
+   <div class="status-metrics"><div><small>PC · 程序计数器</small><b id="pcMetric">0x00</b></div><div><small>IR · 指令寄存器</small><b id="irMetric">0x0000</b></div><div><small>微周期</small><b id="cycleMetric">0</b></div><div><small>已退休指令</small><b id="instMetric">0</b></div></div>
+   <div class="cycle-track" id="cycleTrack"><div data-stage="IF"><b>IF</b><span>取指</span></div><div data-stage="ID"><b>ID</b><span>译码</span></div><div data-stage="EX"><b>EX</b><span>执行</span></div><div data-stage="MEM"><b>MEM</b><span>访存</span></div><div data-stage="WB"><b>WB</b><span>写回</span></div></div>
+   <div class="diagram-wrap">
+   <div class="diagram-label"><span>CPU 数据通路</span><span><i class="legend active-legend"></i> 活跃信号 <i class="legend"></i> 待机</span></div>
+   <svg class="datapath" id="datapath" viewBox="0 0 640 355" role="img" aria-label="模型计算机数据通路，程序计数器、指令寄存器、控制器、寄存器堆、运算器、内存和输入输出">
+    <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7" fill="currentColor"/></marker><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="0.9" fill="var(--dotgrid)"/></pattern></defs>
+    <rect x="0" y="0" width="640" height="355" fill="url(#grid)"/>
+    <rect class="cpu-bound" x="13" y="18" width="423" height="324" rx="12"/><text class="bound-label" x="24" y="34">CPU · 中央处理器</text>
+    <path class="wire" data-edge="pc-mar" d="M112 76H145"/>
+    <path class="wire" data-edge="mar-memory" d="M235 76H459"/>
+    <path class="wire" data-edge="memory-mdr" d="M459 126H235"/>
+    <path class="wire" data-edge="mdr-ir" d="M145 126H112"/>
+    <path class="wire" data-edge="ir-control" d="M69 149V177H129"/>
+    <path class="wire" data-edge="control-pc" d="M184 177V158H34V99"/>
+    <path class="wire" data-edge="control-reg" d="M239 201H270"/>
+    <path class="wire" data-edge="reg-alu" d="M325 249V272"/>
+    <path class="wire" data-edge="alu-reg" d="M381 301H413V225H398"/>
+    <path class="wire" data-edge="alu-mar" d="M264 300H248V76H235"/>
+    <path class="wire" data-edge="mdr-reg" d="M190 149V159H414V195H398"/>
+    <path class="wire" data-edge="reg-mdr" d="M398 205H424V117H235"/>
+    <path class="wire" data-edge="control-alu" d="M184 224V300H264"/>
+    <path class="wire" data-edge="alu-flags" d="M264 319H190"/>
+    <path class="wire" data-edge="flags-control" d="M109 292V254H160V224"/>
+    <path class="wire" data-edge="reg-io" d="M398 238H459"/>
+    <text class="wire-label" x="310" y="67">地址总线 · 8 bit</text><text class="wire-label" x="304" y="119">数据总线 · 16 bit</text>
+    <g class="node" data-node="pc"><rect x="24" y="52" width="88" height="47" rx="5"/><text x="32" y="68">PC</text><text id="svgPC" class="value" x="32" y="87">0x00</text></g>
+    <g class="node" data-node="mar"><rect x="145" y="52" width="90" height="47" rx="5"/><text x="153" y="68">MAR</text><text id="svgMAR" class="value" x="153" y="87">0x00</text></g>
+    <g class="node" data-node="ir"><rect x="24" y="104" width="88" height="45" rx="5"/><text x="32" y="119">IR</text><text id="svgIR" class="value" x="32" y="139">0x0000</text></g>
+    <g class="node" data-node="mdr"><rect x="145" y="104" width="90" height="45" rx="5"/><text x="153" y="119">MDR</text><text id="svgMDR" class="value" x="153" y="139">0x0000</text></g>
+    <g class="node" data-node="control"><rect x="129" y="177" width="110" height="47" rx="5"/><text x="139" y="192">CU · 控制器</text><text id="svgCU" class="value smaller" x="139" y="212">READY</text></g>
+    <g class="node" data-node="registers"><rect x="270" y="172" width="128" height="77" rx="6"/><text x="280" y="188">REG · 寄存器堆</text><text x="280" class="tiny" y="205">8 × 16 bit</text><text id="svgReg" class="value smaller" x="280" y="230">R0…R7</text></g>
+    <g class="node" data-node="alu"><path d="M264 272H310L325 289L340 272H386L377 329H273Z"/><text x="282" y="299">ALU · 运算器</text><text class="value" id="svgALU" x="282" y="320">—</text></g>
+    <g class="node" data-node="flags"><rect x="24" y="292" width="166" height="40" rx="5"/><text x="33" y="306">FLAGS · 状态</text><text id="svgFlags" class="value smaller" x="33" y="322">Z0 N0 C0 V0</text></g>
+    <g class="node memnode" data-node="memory"><rect x="459" y="49" width="167" height="135" rx="6"/><text x="470" y="67">MAIN MEMORY · 主存</text><text class="tiny" x="470" y="83">256 words × 16 bit</text><rect class="inner" x="470" y="92" width="145" height="26" rx="3"/><text id="svgMemAddr" x="476" y="108" class="value smaller">ADDR —</text><rect class="inner" x="470" y="126" width="145" height="26" rx="3"/><text id="svgMemData" x="476" y="142" class="value smaller">DATA —</text><text id="svgMemRW" class="tiny" x="470" y="170">指令 + 数据统一存储</text></g>
+    <g class="node" data-node="io"><rect x="459" y="214" width="167" height="53" rx="6"/><text x="470" y="231">I/O · 输出设备</text><text id="svgIO" class="value" x="470" y="253">—</text></g>
+    <g class="bus-caption" data-node="bus"><rect x="459" y="286" width="167" height="56" rx="5"/><text x="469" y="303">控制信号</text><text id="svgBus" class="value smaller" x="469" y="326">IDLE</text></g>
+   </svg></div>
+   <div class="step-description"><div class="stage-pill" id="stagePill">READY</div><div><b id="instructionText">等待取指</b><p id="stepMessage">程序已装入存储器，点击微步观察第一次取指。</p></div></div>
+   <div class="reg-head"><span>寄存器 <small>REGISTERS</small></span><button id="numberBase" class="flat small" title="切换寄存器进制">HEX / DEC</button></div>
+   <div class="register-grid" id="registerGrid"></div>
+   <div class="flags-row"><span>状态标志 FLAGS</span><div id="flagsGrid"></div></div>
+  </section>
+ </section>
+ <section class="bottom-panel"><div class="bottom-tabs"><button data-panel="trace" class="active">执行轨迹 <span id="traceCount">0</span></button><button data-panel="memory">主存</button><button data-panel="output">输出 <span id="outputCount">0</span></button><button data-panel="decode">指令解码</button><div class="tab-spacer"></div><button id="exportTrace" title="导出轨迹 JSON">⇩ 导出</button><button id="collapseBottom" title="展开或折叠底部面板" aria-label="展开或折叠底部面板" aria-expanded="true">▾</button></div>
+  <div class="bottom-content">
+   <div data-panel-content="trace" class="trace-panel"><table><thead><tr><th>周期</th><th>PC</th><th>阶段</th><th>微操作</th></tr></thead><tbody id="traceBody"><tr><td colspan="4" class="empty">等待执行。点击「微步」观察寄存器传送。</td></tr></tbody></table></div>
+   <div data-panel-content="memory" class="hidden memory-panel"><div class="memory-toolbar"><label>起始地址 <input id="memoryStart" value="0x00" maxlength="4"></label><button id="memPrev" class="secondary small">上一页</button><button id="memNext" class="secondary small">下一页</button><button id="memData" class="secondary small">数据区 0x80</button></div><div class="memory-grid" id="memoryGrid"></div></div>
+   <div data-panel-content="output" class="hidden output-panel"><div class="tiny-title">OUT · 数值输出</div><pre id="outputBody">（尚无输出）</pre></div>
+   <div data-panel-content="decode" class="hidden decode-panel"><div class="binary-title"><b id="decodeWord">IR = 0x0000</b><span id="decodeInst">NOP</span></div><div class="binary-bits" id="binaryBits"></div><p class="subtle" id="decodeExplain">16 位机器字：高 5 位 opcode，低 11 位操作数。</p></div>
+  </div>
+ </section>
+</main>
+<aside class="assistant-pane pane" id="assistantPane">
+ <div class="panel-head"><div class="assistant-heading"><span class="ai-icon">✦</span> AI 助教 <span class="tag">ALICE</span></div><div><button id="clearChat" class="flat" title="清空对话">＋</button><button id="aiSettings" title="API 模型设置">⚙</button></div></div>
+ <div class="ai-mode"><span class="ai-status" id="aiStatus"><i></i> 本地演示</span><button id="configureAI" class="link-button">配置模型</button></div>
+ <div class="chat-messages" id="chatMessages"><div class="chat-intro"><div class="assistant-orb"><svg viewBox="0 0 34 34"><path d="M17 2l3 10L30 15l-10 3-3 10-3-10L4 15l10-3z"/></svg></div><div class="tiny-title">欢迎，实验者</div><h2>从每一次微操作开始。</h2><p>我是爱丽丝，你的组成原理助教。可以解释数据通路、分析当前指令，或生成和修改汇编程序。</p></div><div class="quick-prompts"><button data-prompt="取指阶段发生了什么？" data-mode="ask"><span>⌘</span> 解释取指阶段</button><button data-prompt="结合当前机器状态解释程序下一步" data-mode="ask"><span>▣</span> 解释当前指令</button><button data-prompt="生成一个计算 1 到 10 的累加求和程序" data-mode="edit"><span>✦</span> 生成求和代码</button></div><div class="demo-note">无需 API 也能运行全部实验与本地教学提示；配置 API 后启用真实模型问答与代码编辑。</div></div>
+ <div class="chat-composer"><div class="context-line"><span class="context-pill">▧ main.asm</span><span class="context-pill">▣ CPU 状态</span><button id="explainCurrent" class="flat" title="附加当前微操作">解释这一步</button></div><div class="mode-toggle"><button data-ai-mode="ask" class="selected">提问</button><button data-ai-mode="edit">生成 / 修改代码</button></div><textarea id="chatInput" aria-label="向爱丽丝提问" placeholder="例如：为什么 PC 会先加 1？"></textarea><div class="composer-footer"><span id="modelLabel">本地演示 · 未连接 API</span><button id="sendChat" class="primary" aria-label="发送">发送 ↑</button></div></div>
+</aside>
+</div>
+<footer class="statusbar"><span>◈ A16 LAB</span><span id="footerProblems">✓ 0 错误</span><span id="footerMachine">READY · 0 cycle</span><div class="status-spacer"></div><span id="footerAI">AI: 本地演示</span><span>UTF-8</span><span>ASM</span></footer>
+<dialog id="settingsDialog"><form method="dialog"><div class="dialog-head"><div><h2>AI 模型配置</h2><p>OpenAI-compatible Chat Completions API</p></div><button value="cancel" class="flat close">×</button></div></form><div class="dialog-body"><label>API Base URL / 完整端点<input id="apiBase" type="url" placeholder="https://api.openai.com/v1"></label><label>模型名<input id="apiModel" placeholder="例如 deepseek-chat"></label><label>API Key（仅本次页面会话）<input id="apiKey" type="password" autocomplete="off" placeholder="sk-…"></label><label class="checkbox"><input type="checkbox" id="useProxy"> 使用本地代理（仅 localhost 启动器）</label><p class="notice">直接调用时，当前汇编、机器状态和问题发送到你配置的模型服务。密钥不写入本地存储。若供应商屏蔽浏览器跨域请求，可通过下载包中的本地启动器使用代理。请只使用可信 API 地址。</p><div id="apiResult" class="api-result" role="status"></div></div><div class="dialog-actions"><button id="clearAPI" class="secondary">断开 / 清除</button><button id="testAPI" class="secondary">测试连接</button><button id="saveAPI" class="primary">保存配置</button></div></dialog>
+<dialog id="helpDialog"><form method="dialog"><div class="dialog-head"><div><h2>A16 模型机 · 指令集</h2><p>原创教学指令集，不对应真实商用 ISA</p></div><button value="cancel" class="flat close">×</button></div></form><div id="isaHelp" class="dialog-body isa-help"></div><form method="dialog" class="dialog-actions"><button class="primary">完成</button></form></dialog>
+<input type="file" id="fileInput" accept=".asm,.txt" hidden>
+<div id="toast" role="status" class="toast hidden"></div>
+<script src="engine.js"></script><script src="agent.js"></script><script src="app.js"></script>
+</body></html>
